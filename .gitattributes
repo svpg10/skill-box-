@@ -1,0 +1,4 @@
+# Model files must stay byte-for-byte identical
+data/model/** -text
+*.exe binary
+*.png binary

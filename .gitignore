@@ -1,0 +1,12 @@
+# Per-machine state the app writes (settings, caches, status, backups)
+data/*
+!data/model/
+Setup-status.txt
+
+# Built app and old experimental builds; the installer below carries the app
+*.exe
+!Install Skill Box.exe
+*.updating
+
+# Design history, previews and scratch work
+development/
