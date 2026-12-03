@@ -92,4 +92,5 @@ This builds `SkillBox.exe` and `Install Skill Box.exe` in the project folder. Th
 ## Credits
 
 - Built by **SVPG**.
+- Skillbox is released under the [MIT License](LICENSE): free to use, change and share, as long as the copyright notice stays.
 - Meaning search uses [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) by sentence-transformers, under the Apache License 2.0 (`data/model/LICENSE.txt`).
