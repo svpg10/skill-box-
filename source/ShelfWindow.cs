@@ -41,7 +41,7 @@ namespace SkillBoxApp {
         bool meaningReady,indexing,shuttingDown;int pending;
         string meaningNote="";
         TextBox search;TextBlock hint,kicker,title,status,summary,command,copyLabel;
-        ListBox list;Grid listArea,detail;Button back;Border root;OrbitMap orbit;
+        ListBox list;Grid listArea,detail;Button back,groups;bool showCategories;Border root;OrbitMap orbit;
         readonly DispatcherTimer debounce=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(180)};
         public ShelfWindow(Action changed){
             onChanged=changed;
@@ -82,11 +82,12 @@ namespace SkillBoxApp {
             var side=new Grid{Margin=new Thickness(26,20,22,16)};Grid.SetColumn(side,1);layout.Children.Add(side);
             foreach(var h in new[]{GridLength.Auto,GridLength.Auto,new GridLength(1,GridUnitType.Star),GridLength.Auto})side.RowDefinitions.Add(new RowDefinition{Height=h});
             var header=new Grid();header.ColumnDefinitions.Add(new ColumnDefinition());header.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});side.Children.Add(header);
-            var heading=new StackPanel();header.Children.Add(heading);
+            var heading=new StackPanel();Grid.SetColumnSpan(heading,2);header.Children.Add(heading);
             back=Btn("‹  Back",GoBack,"Ghost");back.HorizontalAlignment=HorizontalAlignment.Left;back.Margin=new Thickness(-10,-4,0,2);back.Visibility=Visibility.Collapsed;heading.Children.Add(back);
             kicker=T("",13,"#BBA9C2");kicker.FontWeight=FontWeights.SemiBold;heading.Children.Add(kicker);
             title=T("What do you need?",33,"#F7EEF3");title.FontFamily=new FontFamily("Candara Light, Candara");title.Margin=new Thickness(0,2,0,0);title.TextTrimming=TextTrimming.CharacterEllipsis;title.TextWrapping=TextWrapping.NoWrap;heading.Children.Add(title);
-            var close=Btn("×",()=>Hide(),"Ghost");close.FontSize=18;close.Padding=new Thickness(9,2,9,4);close.VerticalAlignment=VerticalAlignment.Top;close.Margin=new Thickness(0,-6,-8,0);System.Windows.Automation.AutomationProperties.SetName(close,"Close");Grid.SetColumn(close,1);header.Children.Add(close);
+            var close=Btn("×",()=>Hide(),"Ghost");close.FontSize=18;close.Padding=new Thickness(9,2,9,4);close.VerticalAlignment=VerticalAlignment.Top;close.Margin=new Thickness(0,-6,-8,0);System.Windows.Automation.AutomationProperties.SetName(close,"Close");groups=Btn("Categories",()=>{showCategories=!showCategories;collectionKey=null;Render();},"Ghost");groups.FontSize=15;groups.VerticalAlignment=VerticalAlignment.Top;groups.Margin=new Thickness(0,-4,4,0);System.Windows.Automation.AutomationProperties.SetName(groups,"Switch between all skills and categories");
+            var corner=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Top};corner.Children.Add(groups);corner.Children.Add(close);Grid.SetColumn(corner,1);header.Children.Add(corner);
             header.MouseLeftButtonDown+=delegate(object s,MouseButtonEventArgs e){if(e.OriginalSource is TextBlock&&Mouse.LeftButton==MouseButtonState.Pressed)DragMove();};
 
             var box=new Grid{Margin=new Thickness(0,14,0,10)};Grid.SetRow(box,1);side.Children.Add(box);
@@ -127,20 +128,23 @@ namespace SkillBoxApp {
         }
         public void UpdateSkills(List<Skill> value){
             if(selected!=null)selected=value.FirstOrDefault(s=>String.Equals(s.Path,selected.Path,StringComparison.OrdinalIgnoreCase));
-            skills=value;collections=CollectionBuilder.Build(skills,"","All","All repos");
-            for(int i=0;i<collections.Count;i++)if(!colors.ContainsKey(collections[i].Key))colors[collections[i].Key]=B(Palette[colors.Count%Palette.Length]);
-            orbit.Worlds=collections;
+            skills=value;Regroup();
             meaningReady=Meaning.Available&&Meaning.Ready(skills);
             if(!Meaning.Available)meaningNote="word search (meaning model missing)";
-            else if(!meaningReady&&!indexing){
-                indexing=true;meaningNote="learning your skills…";var snapshot=skills.ToList();
+            else if((!meaningReady||!Meaning.CategoriesReady)&&!indexing){
+                indexing=true;if(!meaningReady)meaningNote="learning your skills…";var snapshot=skills.ToList();
                 Task.Run(()=>Meaning.Index(snapshot)).ContinueWith(t=>Dispatcher.BeginInvoke(new Action(()=>{
                     indexing=false;meaningNote=t.IsFaulted?"word search (meaning model failed: "+t.Exception.GetBaseException().Message+")":"meaning search ready";
-                    meaningReady=!t.IsFaulted&&Meaning.Ready(skills);if(lastQuery.Length>0)Ask(lastQuery,true);else Render();
+                    meaningReady=!t.IsFaulted&&Meaning.Ready(skills);Regroup();if(lastQuery.Length>0)Ask(lastQuery,true);else Render();
                 })));
             }
             else if(meaningReady)meaningNote="meaning search ready";
             if(lastQuery.Length>0)Ask(lastQuery,true);else Render();
+        }
+        void Regroup(){
+            collections=CollectionBuilder.Build(skills,"","All","All repos");
+            for(int i=0;i<collections.Count;i++)if(!colors.ContainsKey(collections[i].Key))colors[collections[i].Key]=B(Palette[colors.Count%Palette.Length]);
+            orbit.Worlds=collections;
         }
         void Ask(string query){Ask(query,false);}
         void Ask(string query,bool force){
@@ -161,6 +165,7 @@ namespace SkillBoxApp {
             bool reading=selected!=null;
             detail.Visibility=reading?Visibility.Visible:Visibility.Collapsed;listArea.Visibility=reading?Visibility.Collapsed:Visibility.Visible;((FrameworkElement)search.Parent).Visibility=reading?Visibility.Collapsed:Visibility.Visible;
             back.Visibility=reading||collectionKey!=null?Visibility.Visible:Visibility.Collapsed;
+            groups.Visibility=!reading&&collectionKey==null&&lastQuery.Length==0?Visibility.Visible:Visibility.Collapsed;groups.Content=showCategories?"All skills":"Categories";
             orbit.Selected=selected;orbit.FocusWorld=reading?null:collectionKey;orbit.Scores=null;
             if(reading){
                 kicker.Text="";title.Text=selected.Name;title.FontSize=30;summary.Text=selected.Summary;command.Text="/"+selected.Name;copyLabel.Text="click to copy";
@@ -177,22 +182,28 @@ namespace SkillBoxApp {
             }
             else if(collectionKey!=null){
                 var members=collectionKey=="pinned"?skills.Where(s=>s.Pinned).ToList():current.Skills;
-                rows=members.Select(s=>new Row{Skill=s,Title=s.Name,Note=s.Summary,Dot=Tint(s)}).ToList();
+                rows=Numbered(members);
                 kicker.Text=members.Count+" SKILLS";title.Text=collectionKey=="pinned"?"Pinned":current.Title;status.Text="Choose a skill to see what it does";
+            }
+            else if(!showCategories){
+                rows=Numbered(skills);
+                kicker.Text=skills.Count+" SKILLS";title.Text="What do you need?";
+                status.Text=skills.Count==0?"No skills found. Right-click ARGO, then Change skills folder…":meaningNote+"  ·  Shift + F9 hides ARGO";
             }
             else {
                 rows=new List<Row>();int pinned=skills.Count(s=>s.Pinned);
                 if(pinned>0)rows.Add(new Row{World=new SkillCollection{Key="pinned",Title="Pinned",Skills=skills.Where(s=>s.Pinned).ToList()},Title="Pinned",Note="Your favourites",Right=pinned.ToString(),Dot=B("#FFE3BC")});
-                rows.AddRange(collections.Select(c=>new Row{World=c,Title=c.Title,Note=String.Join(", ",c.Skills.Take(4).Select(s=>s.DisplayName))+(c.Skills.Count>4?"…":""),Right=c.Skills.Count.ToString(),Dot=colors[c.Key]}));
-                kicker.Text=skills.Count+" SKILLS  ·  "+collections.Count+" WORLDS";title.Text="What do you need?";
-                status.Text=skills.Count==0?"No skills found in Downloads \\ Skills in Claude Code":meaningNote+"  ·  Shift + F9 hides ARGO";
+                rows.AddRange(collections.Select(c=>new Row{World=c,Title=c.Title,Note=String.Join(", ",c.Skills.Take(4).Select(s=>s.Name))+(c.Skills.Count>4?"…":""),Right=c.Skills.Count.ToString(),Dot=colors[c.Key]}));
+                kicker.Text=skills.Count+" SKILLS  ·  "+collections.Count+" CATEGORIES";title.Text="Categories";
+                status.Text="To move a skill, edit data\\categories.txt";
             }
             list.ItemsSource=rows;orbit.InvalidateVisual();
         }
+        List<Row> Numbered(IEnumerable<Skill> source){return source.OrderBy(s=>s.Name,StringComparer.OrdinalIgnoreCase).Select((s,i)=>new Row{Skill=s,Title=(i+1)+".  "+s.Name,Note=s.Summary,Dot=Tint(s)}).ToList();}
         Brush Tint(Skill s){var world=collections.FirstOrDefault(c=>c.Skills.Contains(s));Brush b;return world!=null&&colors.TryGetValue(world.Key,out b)?b:Brushes.White;}
         void Open(Row row){if(row==null)return;if(row.Skill!=null)OpenSkill(row.Skill);else if(row.World!=null)OpenCollection(row.World.Key);}
         void CopyCommand(){if(selected==null)return;try{Clipboard.SetText("/"+selected.Name);copyLabel.Text="copied";}catch(Exception){copyLabel.Text="copy failed";}}
-        public void ShowCollections(){selected=null;collectionKey=null;search.Text="";lastQuery="";ranked=null;Render();}
+        public void ShowCollections(){selected=null;collectionKey=null;showCategories=false;search.Text="";lastQuery="";ranked=null;Render();}
         public void OpenCollection(string key){selected=null;collectionKey=key;search.Text="";Render();}
         public void OpenSkill(Skill skill){if(skill==null)return;selected=skill;Render();}
         public void GoBack(){if(selected!=null)selected=null;else if(collectionKey!=null)collectionKey=null;else if(search.Text.Length>0)search.Text="";else{Hide();return;}Render();if(selected==null&&IsVisible)search.Focus();}

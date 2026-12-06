@@ -16,15 +16,17 @@ Skillbox shows the skills closest in *meaning*, what each one does, and the exac
 
 - **Search by meaning, not names.** A small AI model built into the app (MiniLM) understands what you typed. "turn my video into a reel" finds your video-editing skill even if the word "reel" isn't in it.
 - **Shows only what you need.** Click a skill to see **what to type** (click to copy) and **what it does**.
-- **Your skills, in orbit.** Every skill is a star around a black hole, grouped into worlds by name (`li-…`, `hunter-…`, `replica-…`). The best matches light up and get pulled toward the centre.
+- **A plain numbered list first.** Opening the panel shows every skill, numbered A to Z, with no grouping in the way.
+- **Categories by purpose, only when you ask.** Click **Categories** to see your skills sorted by what they are for: LinkedIn, Job hunting, Front end & design, Backend, Security, Reverse engineering, Testing & QA, Token optimization, Multi-agent and more. Skills are sorted by what they do, not by who wrote them.
+- **Your skills, in orbit.** Every skill is a star around a black hole, with one ring per category. The best matches light up and get pulled toward the centre.
 - **Updates itself.** Add, edit or delete a skill and Skillbox notices within 5 seconds.
 - **Writes missing summaries.** If a skill has no description, Skillbox reads its file and picks the sentence that best explains it.
 - **Private and offline.** Everything runs on your PC. There's no account or API key, and nothing is sent anywhere.
 - **A desktop toy too.** ARGO hangs on a tether you can drag and flick. When you open the panel, its eye blinks and projects the panel onto your screen with a soft light.
 
-| Search by meaning | One skill: what to type, what it does |
-|---|---|
-| ![Search results](docs/images/panel-search.png) | ![Skill detail](docs/images/panel-skill.png) |
+| Categories, when you ask | Search by meaning | One skill: what to type, what it does |
+|---|---|---|
+| ![Categories](docs/images/panel-categories.png) | ![Search results](docs/images/panel-search.png) | ![Skill detail](docs/images/panel-skill.png) |
 
 ## Install
 
@@ -50,7 +52,8 @@ To change it later, right-click ARGO and choose **Change skills folder…**.
 
 | Do this | To |
 |---|---|
-| Click ARGO | Open the panel and start typing |
+| Click ARGO | Open the panel: all your skills, numbered |
+| **Categories** (top right) | Switch to categories; **All skills** switches back |
 | **Enter** | Open the top match |
 | Click the command | Copy it, then paste it into Claude Code |
 | **Esc** | Go back |
@@ -59,12 +62,15 @@ To change it later, right-click ARGO and choose **Change skills folder…**.
 | **Shift**-drag ARGO | Move where it hangs |
 | Right-click ARGO | Change skills folder, start with Windows, quit |
 
+**Your own categories:** create `data\categories.txt` with one line per skill, like `li-post = LinkedIn`. Change a category name to move a skill, or type a new name to start a new category. Skillbox picks up the change within a few seconds. Skills not listed go to the built-in category closest in meaning.
+
 **Your own robot picture:** put a PNG at `data\pendant.png` and restart Skillbox. Your picture hangs from the tether instead of ARGO.
 
 ## How it works
 
 - **Finding skills.** Skillbox reads every `SKILL.md` under your folder: the skill's `name` and `description` and the start of its instructions. It checks the folder again every 5 seconds.
 - **Meaning search.** Each skill's description, and each sentence in it, is turned into a list of 384 numbers by [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). The model runs in plain C# inside the app, with no Python and no internet. Your search is turned into numbers the same way, and the closest skills win. A search takes about 20 ms. Results are cached in `data\meaning-cache.txt`, so only new or changed skills are processed again.
+- **Categories.** Each built-in category has a one-line description, turned into numbers by the same model. A skill goes to the category closest to its description, unless `data\categories.txt` says otherwise.
 - **Summaries.** The summary is the first sentence of the author's description. When a skill has none, the model picks the sentence from the skill's own file that is closest in meaning to the whole skill.
 
 ## Build from source
@@ -86,7 +92,7 @@ This builds `SkillBox.exe` and `Install Skill Box.exe` in the project folder. Th
 | `source/RopePhysics.cs`, `DesktopCord.cs` | The tether simulation (see [PHYSICS.md](PHYSICS.md)) |
 | `source/Projection.cs` | The light beam from ARGO's eye |
 | `source/FolderPrompt.cs` | The "Where are your skills?" window |
-| `source/Catalog.cs`, `Collections.cs` | Reading skills and grouping them into worlds |
+| `source/Catalog.cs`, `Collections.cs` | Reading skills and sorting them into categories |
 | `data/model/` | The MiniLM model files |
 
 ## Credits

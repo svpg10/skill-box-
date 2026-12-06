@@ -117,6 +117,14 @@ namespace SkillBoxApp {
             foreach(string part in System.Text.RegularExpressions.Regex.Split(text,@"(?<=[.;!?])\s+|\s+[—-]\s+|,\s+(?=(?:use|invoke)\b)",System.Text.RegularExpressions.RegexOptions.IgnoreCase)){string p=part.Trim();if(p.Length>12)pieces.Add(name+": "+p);}
             return pieces;
         }
+        static List<float[]> purposes;
+        public static bool CategoriesReady {get{return purposes!=null;}}
+        // The purpose category closest in meaning to a skill, or null until both are embedded.
+        public static string Nearest(Skill s){
+            var cats=purposes;List<float[]> v;lock(vectors)vectors.TryGetValue(Key(s),out v);if(cats==null||v==null)return null;
+            int best=0;double top=-2;for(int c=0;c<cats.Count;c++){double dot=0;for(int k=0;k<v[0].Length;k++)dot+=v[0][k]*cats[c][k];if(dot>top){top=dot;best=c;}}
+            return CollectionBuilder.Purposes[best][0];
+        }
         // The opening prose of a skill file: no headings, tables, quotes or code.
         static string Prose(string body){
             var kept=new List<string>();bool code=false;
@@ -139,6 +147,7 @@ namespace SkillBoxApp {
         public static void Index(IEnumerable<Skill> skills){
             var list=skills.ToList();
             lock(vectors)if(!loaded){loaded=true;try{if(File.Exists(CacheFile))foreach(string line in File.ReadAllLines(CacheFile)){int tab=line.LastIndexOf('\t');if(tab>0)vectors[line.Substring(0,tab)]=line.Substring(tab+1).Split(',').Select(Decode).ToList();}}catch(FormatException){vectors.Clear();}catch(IOException){}}
+            if(purposes==null)purposes=CollectionBuilder.Purposes.Select(p=>Embed(p[0]+". "+p[1])).ToList();
             var missing=list.Where(s=>{lock(vectors)return !vectors.ContainsKey(Key(s));}).ToList();
             if(missing.Count==0)return;
             foreach(var s in missing){var v=Pieces(s).Select(Embed).ToList();lock(vectors)vectors[Key(s)]=v;}
