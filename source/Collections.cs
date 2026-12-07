@@ -30,7 +30,8 @@ namespace SkillBoxApp {
             new[]{"Token optimization","Save tokens, credits and context window, optimize prompts, reduce cost and wasted model usage"},
             new[]{"Multi-agent","Many Claude agents at once: several Claudes compete, debate, judge or review in parallel as a panel or tournament"},
             new[]{"Coding modes","A working style mode for Claude while coding: lazy minimal changes, the shortest path, fix every error, incident triage, obsessive detail, cut the backlog"},
-            new[]{"Planning","Plan before coding: requirements, PRD, task list, project docs, user flows, onboarding into an unfamiliar codebase"},
+            new[]{"Planning","Plan before coding: requirements, PRD, task list, project docs and user flows"},
+            new[]{"Code understanding","Understand an existing codebase: code maps, knowledge graphs, call graphs, who calls what, architecture and onboarding into unfamiliar code"},
             new[]{"Build & launch","Build a website or app end to end and ship it: deploy, launch, landing page, branding, pricing, git branches, commits and merges"},
             new[]{"Video & content","Edit videos, reels and short-form content, captions, viral scripts and posts for Instagram, YouTube, TikTok and X"},
             // General purposes so other people's skill collections sort well too, not only the author's.
