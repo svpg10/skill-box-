@@ -17,7 +17,7 @@ Skillbox shows the skills closest in *meaning*, what each one does, and the exac
 - **Search by meaning, not names.** A small AI model built into the app (MiniLM) understands what you typed. "turn my video into a reel" finds your video-editing skill even if the word "reel" isn't in it.
 - **Shows only what you need.** Click a skill to see **what to type** (click to copy) and **what it does**.
 - **A plain numbered list first.** Opening the panel shows every skill, numbered A to Z, with no grouping in the way.
-- **Categories by purpose, only when you ask.** Click **Categories** to see your skills sorted by what they are for: LinkedIn, Job hunting, Front end & design, Backend, Security, Reverse engineering, Testing & QA, Token optimization, Multi-agent and more. Skills are sorted by what they do, not by who wrote them.
+- **Categories by purpose, only when you ask.** Click **Categories** to see your skills sorted by what they are for: LinkedIn, Job hunting, Front end & design, Backend, Security, Testing & QA, Multi-agent, Documents & files, Data & analysis, DevOps & cloud, Mobile apps, Writing & research, AI APIs & MCP, Productivity and more. Skills are sorted by what they do, not by who wrote them, so any collection sorts well, not just the author's. A skill that fits none of them goes to **Other** instead of a wrong guess.
 - **Your skills, in orbit.** Every skill is a star around a black hole, with one ring per category. The best matches light up and get pulled toward the centre.
 - **Updates itself.** Add, edit or delete a skill and Skillbox notices within 5 seconds.
 - **Writes missing summaries.** If a skill has no description, Skillbox reads its file and picks the sentence that best explains it.
