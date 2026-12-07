@@ -123,7 +123,7 @@ namespace SkillBoxApp {
         public static string Nearest(Skill s){
             var cats=purposes;List<float[]> v;lock(vectors)vectors.TryGetValue(Key(s),out v);if(cats==null||v==null)return null;
             int best=0;double top=-2;for(int c=0;c<cats.Count;c++){double dot=0;for(int k=0;k<v[0].Length;k++)dot+=v[0][k]*cats[c][k];if(dot>top){top=dot;best=c;}}
-            return CollectionBuilder.Purposes[best][0];
+            return top<CollectionBuilder.MinFit?"Other":CollectionBuilder.Purposes[best][0];
         }
         // The opening prose of a skill file: no headings, tables, quotes or code.
         static string Prose(string body){
