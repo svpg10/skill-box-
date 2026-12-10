@@ -69,7 +69,7 @@ To change it later, right-click ARGO and choose **Change skills folder…**.
 
 ## How it works
 
-- **Finding skills.** Skillbox reads every `SKILL.md` under your folder: the skill's `name` and `description` and the start of its instructions. It checks the folder again every 5 seconds.
+- **Finding skills.** Skillbox reads every `SKILL.md` under your folder: the skill's `name` and `description` and the start of its instructions. A Claude Code plugin in the folder (one with `.claude-plugin/plugin.json`) is read the way Claude Code reads it: `skills/*/SKILL.md`, `agents/*.md` and `commands/*.md`, named `plugin:name`, without the copies it keeps for other tools. It checks the folder again every 5 seconds.
 - **Meaning search.** Each skill's description, and each sentence in it, is turned into a list of 384 numbers by [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). The model runs in plain C# inside the app, with no Python and no internet. Your search is turned into numbers the same way, and the closest skills win. A search takes about 20 ms. Results are cached in `data\meaning-cache.txt`, so only new or changed skills are processed again.
 - **Categories.** Each built-in category has a one-line description, turned into numbers by the same model. A skill goes to the category closest to its description, unless `data\categories.txt` says otherwise.
 - **Summaries.** The summary is the first sentence of the author's description. When a skill has none, the model picks the sentence from the skill's own file that is closest in meaning to the whole skill.
