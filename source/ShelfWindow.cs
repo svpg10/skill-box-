@@ -168,7 +168,7 @@ namespace SkillBoxApp {
             groups.Visibility=!reading&&collectionKey==null&&lastQuery.Length==0?Visibility.Visible:Visibility.Collapsed;groups.Content=showCategories?"All skills":"Categories";
             orbit.Selected=selected;orbit.FocusWorld=reading?null:collectionKey;orbit.Scores=null;
             if(reading){
-                kicker.Text="";title.Text=selected.Name;title.FontSize=30;summary.Text=selected.Summary;command.Text="/"+selected.Name;copyLabel.Text="click to copy";
+                kicker.Text=selected.Kind=="Skill"?"":selected.Kind.ToUpperInvariant();title.Text=selected.Name;title.FontSize=30;summary.Text=selected.Summary;command.Text=selected.Command;copyLabel.Text="click to copy";
                 status.Text="Esc to go back";orbit.InvalidateVisual();return;
             }
             title.FontSize=33;
