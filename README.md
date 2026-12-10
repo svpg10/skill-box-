@@ -56,7 +56,7 @@ To change it later, right-click ARGO and choose **Change skills folder…**.
 | Click ARGO | Open the panel: all your skills, numbered |
 | **Categories** (top right) | Switch to categories; **All skills** switches back |
 | **Enter** | Open the top match |
-| Click the command | Copy it, then paste it into Claude Code |
+| Click the command | Copy it, then paste it into Claude Code: `/name` for a skill or command, "Use the … agent" for an agent |
 | **Esc** | Go back |
 | **Shift + F9** | Hide or show ARGO |
 | Drag and flick ARGO | Play with the tether |
