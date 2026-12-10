@@ -125,7 +125,7 @@ namespace SkillBoxApp {
                     found.AddRange(Directory.GetFiles(dir, "SKILL.md", SearchOption.TopDirectoryOnly));
                     foreach (string child in Directory.GetDirectories(dir)) {
                         string n = System.IO.Path.GetFileName(child);
-                        if (n == ".git" || n == "node_modules" || n == ".venv") continue;
+                        if (n == ".git" || n == "node_modules" || n == ".venv" || IsPlugin(child)) continue;
                         if ((File.GetAttributes(child) & FileAttributes.ReparsePoint) == 0) pending.Push(child);
                     }
                 } catch (UnauthorizedAccessException) { warnings.Add("Access denied: " + dir); }
