@@ -126,7 +126,7 @@ namespace SkillBoxApp {
         }
         public static Skill Parse(string path, string source, string group) {
             string raw = File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF');
-            string name = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path));
+            string name = System.IO.Path.GetFileName(path) == "SKILL.md" ? System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path)) : System.IO.Path.GetFileNameWithoutExtension(path);
             string description = Skill.Missing;
             string body = raw;
             string[] lines = raw.Replace("\r\n", "\n").Split('\n');
