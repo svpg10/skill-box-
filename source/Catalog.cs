@@ -175,7 +175,7 @@ namespace SkillBoxApp {
             var r = new ScanResult(); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var fingerprint = new StringBuilder();
             foreach (SourceFolder root in roots) {
-                foreach (string file in Files(root.Path, r.Warnings).OrderBy(p => p, StringComparer.OrdinalIgnoreCase)) {
+                foreach (string file in (IsPlugin(root.Path) ? PluginFiles(root.Path) : Files(root.Path, r.Warnings)).OrderBy(p => p, StringComparer.OrdinalIgnoreCase)) {
                     if (!seen.Add(System.IO.Path.GetFullPath(file))) continue;
                     try {
                         var skill = Parse(file, root.Label, root.Group);if(root.Group=="Plugin")skill.Name=root.Label+":"+skill.Name;SetRepository(skill,root);r.Skills.Add(skill);
