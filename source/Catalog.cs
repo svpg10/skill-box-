@@ -189,7 +189,7 @@ namespace SkillBoxApp {
         }
         public static List<Skill> Filter(IEnumerable<Skill> skills, string query, string filter,string repository="All repos") {
             var terms = query.Split(new char[] {' ', '\t', '\n'}, StringSplitOptions.RemoveEmptyEntries);
-            return skills.Where(s => (repository=="All repos"||s.Repository==repository) && (filter == "All" || (filter == "Pinned" ? s.Pinned : s.Group == filter)) && terms.All(t => (s.Name + " " + s.Description + " " + s.Source+" "+s.Repository+" "+s.Family).IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0))
+            return skills.Where(s => (repository=="All repos"||s.Repository==repository) && (filter == "All" || (filter == "Pinned" ? s.Pinned : s.Group == filter)) && terms.All(t => (s.Name + " " + s.Description + " " + s.Source+" "+s.Repository+" "+s.Family+" "+s.Kind).IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0))
                 .OrderBy(s=>s.Family,StringComparer.OrdinalIgnoreCase).ThenByDescending(s => s.Pinned).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Path).ToList();
         }
     }
