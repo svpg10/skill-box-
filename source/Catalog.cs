@@ -98,6 +98,8 @@ namespace SkillBoxApp {
             // Old versions can linger in the cache after an update, so only the newest one counts.
             string newest=Directory.Exists(ponytail)?Directory.GetDirectories(ponytail).OrderByDescending(Directory.GetLastWriteTimeUtc).FirstOrDefault():null;
             if(newest!=null)roots.Add(new SourceFolder(System.IO.Path.Combine(newest,"skills"),"ponytail","Plugin"));
+            // A Claude Code plugin dropped into the chosen folder (like ECC) is listed by its manifest name, with its agents and commands.
+            if(!String.IsNullOrWhiteSpace(folder)&&Directory.Exists(folder))foreach(string dir in Directory.GetDirectories(folder).Where(IsPlugin))roots.Add(new SourceFolder(dir,PluginName(dir),"Plugin"));
             return roots;
         }
         public static bool IsPlugin(string dir){return File.Exists(System.IO.Path.Combine(dir,".claude-plugin","plugin.json"));}
