@@ -100,6 +100,18 @@ namespace SkillBoxApp {
             if(newest!=null)roots.Add(new SourceFolder(System.IO.Path.Combine(newest,"skills"),"ponytail","Plugin"));
             return roots;
         }
+        public static bool IsPlugin(string dir){return File.Exists(System.IO.Path.Combine(dir,".claude-plugin","plugin.json"));}
+        static string PluginName(string dir){
+            try{var name=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(System.IO.Path.Combine(dir,".claude-plugin","plugin.json")))["name"] as string;if(!String.IsNullOrWhiteSpace(name))return name;}catch(Exception){}
+            return System.IO.Path.GetFileName(dir).ToLowerInvariant();
+        }
+        // Only what Claude Code loads from a plugin: skills/<name>/SKILL.md, agents/*.md and commands/*.md, not the copies a plugin keeps for other tools.
+        static IEnumerable<string> PluginFiles(string dir){
+            var found=new List<string>();
+            string skills=System.IO.Path.Combine(dir,"skills");if(Directory.Exists(skills))foreach(string d in Directory.GetDirectories(skills)){string f=System.IO.Path.Combine(d,"SKILL.md");if(File.Exists(f))found.Add(f);}
+            foreach(string kind in new[]{"agents","commands"}){string d=System.IO.Path.Combine(dir,kind);if(Directory.Exists(d))found.AddRange(Directory.GetFiles(d,"*.md",SearchOption.TopDirectoryOnly));}
+            return found;
+        }
         // Walk iteratively; skip junctions/symlinks to avoid loops and arbitrary subtree traversal.
         public static IEnumerable<string> Files(string root, List<string> warnings) {
             var found = new List<string>(); var pending = new Stack<string>();
