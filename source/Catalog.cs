@@ -54,6 +54,9 @@ namespace SkillBoxApp {
         public string Initial { get { return String.IsNullOrEmpty(Name) ? "s" : Name.Substring(0,1).ToLowerInvariant(); } }
         public string TileColor { get { return Group=="Plugins" ? "#B7C59B" : (Name.Length%3==0?"#E6AD86":"#C7D1BB"); } }
         public string Invocation { get { return "Use $" + Name + ". Skill instructions: " + Path; } }
+        // Plugins ship agents and slash commands next to their skills.
+        public string Kind { get { string file=System.IO.Path.GetFileName(Path??"");return file=="SKILL.md"||file==""?"Skill":System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(Path))=="agents"?"Agent":"Command"; } }
+        public string Command { get { return Kind=="Agent" ? "Use the " + Name + " agent" : "/" + Name; } }
     }
     public class Preferences {
         public List<string> Folders { get; set; }
