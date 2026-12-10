@@ -202,7 +202,7 @@ namespace SkillBoxApp {
         List<Row> Numbered(IEnumerable<Skill> source){return source.OrderBy(s=>s.Name,StringComparer.OrdinalIgnoreCase).Select((s,i)=>new Row{Skill=s,Title=(i+1)+".  "+s.Name,Note=s.Summary,Dot=Tint(s)}).ToList();}
         Brush Tint(Skill s){var world=collections.FirstOrDefault(c=>c.Skills.Contains(s));Brush b;return world!=null&&colors.TryGetValue(world.Key,out b)?b:Brushes.White;}
         void Open(Row row){if(row==null)return;if(row.Skill!=null)OpenSkill(row.Skill);else if(row.World!=null)OpenCollection(row.World.Key);}
-        void CopyCommand(){if(selected==null)return;try{Clipboard.SetText("/"+selected.Name);copyLabel.Text="copied";}catch(Exception){copyLabel.Text="copy failed";}}
+        void CopyCommand(){if(selected==null)return;try{Clipboard.SetText(selected.Command);copyLabel.Text="copied";}catch(Exception){copyLabel.Text="copy failed";}}
         public void ShowCollections(){selected=null;collectionKey=null;showCategories=false;search.Text="";lastQuery="";ranked=null;Render();}
         public void OpenCollection(string key){selected=null;collectionKey=key;search.Text="";Render();}
         public void OpenSkill(Skill skill){if(skill==null)return;selected=skill;Render();}
