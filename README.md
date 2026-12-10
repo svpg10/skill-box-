@@ -43,6 +43,7 @@ Common skill folders:
 |---|---|
 | Claude Code | `C:\Users\<you>\.claude\skills` |
 | Anywhere else | any folder whose sub-folders each contain a `SKILL.md` |
+| A Claude Code plugin (like ECC) | put the plugin's folder inside your skills folder |
 
 To change it later, right-click ARGO and choose **Change skills folder…**.
 
